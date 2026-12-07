@@ -1,6 +1,8 @@
 # Change log
 
 ## Release in-progress
+
+## 1.0.1
 * Updated the following dependencies:
   * com.github.bordertech.common:qa-parent from 1.0.19 to 1.0.26
   * commons-logging:commons-logging from 1.2 to 1.4.0
