@@ -10,7 +10,8 @@
 	<parent>
 		<groupId>com.github.bordertech.common</groupId>
 		<artifactId>qa-parent</artifactId>
-		<version>1.0.19</version>
+		<version>1.0.26</version>
+		<relativePath />
 	</parent>
 
 	<packaging>jar</packaging>
@@ -48,14 +49,14 @@
 		<dependency>
 			<groupId>commons-logging</groupId>
 			<artifactId>commons-logging</artifactId>
-			<version>1.2</version>
+			<version>1.4.0</version>
 		</dependency>
 
-		<!-- Servlet Interface -->
+		<!-- Servlet Interface (v4.X.X last version with javax namespace)-->
 		<dependency>
 			<groupId>javax.servlet</groupId>
 			<artifactId>javax.servlet-api</artifactId>
-			<version>3.1.0</version>
+			<version>4.0.1</version>
 			<scope>provided</scope>
 		</dependency>
 
@@ -65,11 +66,11 @@
 			<artifactId>junit-vintage-engine</artifactId>
 		</dependency>
 
-		<!-- Mockito -->
+		<!-- Mockito (5.x.x requires JDK11+)-->
 		<dependency>
 			<groupId>org.mockito</groupId>
 			<artifactId>mockito-core</artifactId>
-			<version>4.3.1</version>
+			<version>4.11.0</version>
 			<scope>test</scope>
 		</dependency>
 

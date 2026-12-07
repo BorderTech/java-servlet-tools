@@ -1,10 +1,8 @@
 package com.github.bordertech.taskmaster.servlet.combo;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
 import javax.servlet.annotation.WebListener;
@@ -17,7 +15,8 @@ import org.apache.commons.logging.LogFactory;
  * This allows multiple ServletListeners to be easily annotated in one class instead of multiple entries in a web.xml.
  * </p>
  * <p>
- * The class is abstract as projects are expected to extend this class and annotate it with the {@link WebListener} annotation.
+ * The class is abstract as projects are expected to extend this class and annotate it with the {@link WebListener}
+ * annotation.
  * </p>
  *
  * @see WebListener
@@ -37,13 +36,16 @@ public abstract class AbstractComboServletListener implements ServletContextList
 		if (listener == null) {
 			throw new IllegalArgumentException("Listener cannot be null");
 		}
-		boolean hasNull = Arrays.stream(listeners).anyMatch(Objects::isNull);
-		if (hasNull) {
-			throw new IllegalArgumentException("Listeners cannot contain a null listener");
-		}
 		List<ServletContextListener> backing = new ArrayList<>();
 		backing.add(listener);
-		backing.addAll(Arrays.asList(listeners));
+		if (listeners != null) {
+			for (ServletContextListener extra : listeners) {
+				if (extra == null) {
+					throw new IllegalArgumentException("Listeners cannot contain a null listener");
+				}
+				backing.add(extra);
+			}
+		}
 		this.listeners = Collections.unmodifiableList(backing);
 	}
 
@@ -54,11 +56,14 @@ public abstract class AbstractComboServletListener implements ServletContextList
 		if (listeners == null || listeners.isEmpty()) {
 			throw new IllegalArgumentException("List of listeners cannot be null or empty");
 		}
-		boolean hasNull = listeners.stream().anyMatch(Objects::isNull);
-		if (hasNull) {
-			throw new IllegalArgumentException("Listeners list cannot contain a null listener");
+		List<ServletContextListener> backing = new ArrayList<>(listeners.size());
+		for (ServletContextListener listener : listeners) {
+			if (listener == null) {
+				throw new IllegalArgumentException("Listeners list cannot contain a null listener");
+			}
+			backing.add(listener);
 		}
-		this.listeners = Collections.unmodifiableList(listeners);
+		this.listeners = Collections.unmodifiableList(backing);
 	}
 
 	/**
@@ -83,7 +88,9 @@ public abstract class AbstractComboServletListener implements ServletContextList
 
 	@Override
 	public void contextDestroyed(final ServletContextEvent sce) {
-		for (ServletContextListener listener : getListeners()) {
+		// Destroy in reverse order per Servlet specification
+		for (int i = getListeners().size() - 1; i >= 0; i--) {
+			ServletContextListener listener = getListeners().get(i);
 			try {
 				listener.contextDestroyed(sce);
 			} catch (Exception e) {

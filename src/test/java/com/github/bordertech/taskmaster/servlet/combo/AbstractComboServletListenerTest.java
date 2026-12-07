@@ -119,8 +119,8 @@ public class AbstractComboServletListenerTest {
 
 		// Verify destroy called on each backing listener
 		InOrder inOrder = Mockito.inOrder(testListener1, testListener2);
-		inOrder.verify(testListener1).contextDestroyed(sce);
 		inOrder.verify(testListener2).contextDestroyed(sce);
+		inOrder.verify(testListener1).contextDestroyed(sce);
 	}
 
 	@Test
