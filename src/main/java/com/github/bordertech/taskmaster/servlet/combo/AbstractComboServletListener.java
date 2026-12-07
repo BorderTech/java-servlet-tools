@@ -88,7 +88,9 @@ public abstract class AbstractComboServletListener implements ServletContextList
 
 	@Override
 	public void contextDestroyed(final ServletContextEvent sce) {
-		for (ServletContextListener listener : getListeners()) {
+		// Destroy in reverse order per Servlet specification
+		for (int i = getListeners().size() - 1; i >= 0; i--) {
+			ServletContextListener listener = getListeners().get(i);
 			try {
 				listener.contextDestroyed(sce);
 			} catch (Exception e) {
