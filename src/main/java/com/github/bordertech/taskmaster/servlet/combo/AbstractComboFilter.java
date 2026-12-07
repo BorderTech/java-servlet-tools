@@ -2,10 +2,8 @@ package com.github.bordertech.taskmaster.servlet.combo;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
 import javax.servlet.FilterConfig;
@@ -20,7 +18,8 @@ import javax.servlet.annotation.WebFilter;
  * This allows multiple filters to be easily annotated in one class instead of multiple entries in a web.xml.
  * </p>
  * <p>
- * The class is abstract as projects are expected to extend this class and annotate it with the {@link WebFilter} annotation.
+ * The class is abstract as projects are expected to extend this class and annotate it with the {@link WebFilter}
+ * annotation.
  * </p>
  *
  * @see WebFilter
@@ -39,13 +38,16 @@ public abstract class AbstractComboFilter implements Filter {
 		if (filter == null) {
 			throw new IllegalArgumentException("Filter cannot be null");
 		}
-		boolean hasNull = Arrays.stream(filters).anyMatch(Objects::isNull);
-		if (hasNull) {
-			throw new IllegalArgumentException("Filters cannot contain a null filter");
-		}
 		List<Filter> backing = new ArrayList<>();
 		backing.add(filter);
-		backing.addAll(Arrays.asList(filters));
+		if (filters != null) {
+			for (Filter extra : filters) {
+				if (extra == null) {
+					throw new IllegalArgumentException("Filters cannot contain a null filter");
+				}
+				backing.add(extra);
+			}
+		}
 		this.filters = Collections.unmodifiableList(backing);
 	}
 
@@ -56,11 +58,14 @@ public abstract class AbstractComboFilter implements Filter {
 		if (filters == null || filters.isEmpty()) {
 			throw new IllegalArgumentException("List of filters cannot be null or empty");
 		}
-		boolean hasNull = filters.stream().anyMatch(Objects::isNull);
-		if (hasNull) {
-			throw new IllegalArgumentException("Filters list cannot contain a null filter");
+		List<Filter> backing = new ArrayList<>(filters.size());
+		for (Filter filter : filters) {
+			if (filter == null) {
+				throw new IllegalArgumentException("Filters list cannot contain a null filter");
+			}
+			backing.add(filter);
 		}
-		this.filters = Collections.unmodifiableList(filters);
+		this.filters = Collections.unmodifiableList(backing);
 	}
 
 	/**
@@ -88,7 +93,7 @@ public abstract class AbstractComboFilter implements Filter {
 	@Override
 	public void destroy() {
 		// Destroy in reverse order
-		for (int i = getFilters().size(); i-- > 0;) {
+		for (int i = getFilters().size() - 1; i >= 0; i--) {
 			Filter filter = getFilters().get(i);
 			filter.destroy();
 		}
